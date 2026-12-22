@@ -458,9 +458,9 @@ impl Ctx {
 
     /// Every JPEG page of one slide; returns its table and its totals.
     fn slide(&mut self, path: &str, total: &mut Stats) -> io::Result<String> {
-        let file = fs::File::open(path)?;
+        let file = fs::File::open(path)?; // nosemgrep: rust.actix.path-traversal.tainted-path.tainted-path -- developer tool, paths come from its own command line
         let size = file.metadata()?.len();
-        let name = Path::new(path)
+        let name = Path::new(path) // nosemgrep: rust.actix.path-traversal.tainted-path.tainted-path -- developer tool, paths come from its own command line
             .file_name()
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
         let mut rep = format!("### {name}\n\n");
