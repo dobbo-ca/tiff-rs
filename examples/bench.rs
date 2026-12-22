@@ -83,7 +83,7 @@ fn best(n: u32, mut f: impl FnMut()) -> f64 {
 }
 
 fn raw(path: &str, n: u32) -> io::Result<()> {
-    let b = fs::read(path)?;
+    let b = fs::read(path)?; // nosemgrep: rust.actix.path-traversal.tainted-path.tainted-path -- developer tool, paths come from its own command line
     let (chunks, tables) = jpeg_chunks(&b).expect("a classic TIFF with LONG strips");
     let o = jpeg::DecodeOptions {
         format: jpeg::Format::Gray,
@@ -119,7 +119,7 @@ fn raw(path: &str, n: u32) -> io::Result<()> {
 }
 
 fn rawtile(path: &str, n: u32) -> io::Result<()> {
-    let b = fs::read(path)?;
+    let b = fs::read(path)?; // nosemgrep: rust.actix.path-traversal.tainted-path.tainted-path -- developer tool, paths come from its own command line
     let lim = Limits {
         max_threads: 1,
         ..Limits::default()

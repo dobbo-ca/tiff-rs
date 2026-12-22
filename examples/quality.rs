@@ -154,13 +154,13 @@ fn page<R: tiff::ReadAt>(
 }
 
 fn slide(out: &str, path: &str, max: usize, log: &mut dyn Write) -> io::Result<()> {
-    let file = fs::File::open(path)?;
+    let file = fs::File::open(path)?; // nosemgrep: rust.actix.path-traversal.tainted-path.tainted-path -- developer tool, paths come from its own command line
     let size = file.metadata()?.len();
     let f = match tiff::File::open(file, size, &limits()) {
         Ok(f) => f,
         Err(e) => return writeln!(log, "{path} open {}", class(&e)),
     };
-    let name = Path::new(path)
+    let name = Path::new(path) // nosemgrep: rust.actix.path-traversal.tainted-path.tainted-path -- developer tool, paths come from its own command line
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
     let stem = name.replace(['.', '/'], "_");
