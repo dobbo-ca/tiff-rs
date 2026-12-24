@@ -1,8 +1,6 @@
 name: ci
+# Runs from /ci (pr.yml) or by hand. main only warms the cache (ci-cache.yml).
 on:
-  pull_request: {}
-  push:
-    branches: [main]
   workflow_dispatch: {}
   workflow_call:
     inputs:
@@ -18,7 +16,6 @@ concurrency:
 jobs:
   # The checks run inside .github/ci/Dockerfile with BuildKit on the hosted runner; the layers are
   # saved to the Actions cache (one scope per job). The arm64 job runs natively on ubuntu-24.04-arm.
-  # A PR event needs only `test`; arm64 and parity run on /ci (pr.yml), main and workflow_dispatch.
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -39,13 +36,11 @@ jobs:
           push: false
           outputs: type=cacheonly
           cache-from: type=gha,scope=tiff-rs-test
-          # Only main and dispatch runs export: /ci (inputs.ref) only reads, a PR's cache is scoped to
-          # its ref, so no other PR could read it, and the export takes about two minutes.
-          cache-to: ${{ !inputs.ref && github.event_name != 'pull_request' && 'type=gha,mode=max,scope=tiff-rs-test' || '' }}
+          # Only dispatch runs export (and ci-cache.yml on main): /ci (inputs.ref) only reads.
+          cache-to: ${{ !inputs.ref && 'type=gha,mode=max,scope=tiff-rs-test' || '' }}
 
   # The tests on native aarch64.
   arm64:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     steps:
@@ -70,7 +65,6 @@ jobs:
   # The Go oracle (vendored under tests/parity/go) and examples/oracle.rs decode the same inputs; the
   # two output trees must be equal.
   parity:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -89,5 +83,8 @@ jobs:
           target: parity
           push: false
           outputs: type=cacheonly
-          cache-from: type=gha,scope=tiff-rs-parity
+          # The crate dependencies come from the `test` scope, the Go stages from `parity`.
+          cache-from: |
+            type=gha,scope=tiff-rs-test
+            type=gha,scope=tiff-rs-parity
           cache-to: ${{ !inputs.ref && 'type=gha,mode=max,scope=tiff-rs-parity' || '' }}
