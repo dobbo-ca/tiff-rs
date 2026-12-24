@@ -25,15 +25,16 @@ jobs:
         with:
           context: .
           file: .github/ci/Dockerfile
-          target: bench
-          load: true
+          target: bench-report
           push: false
-          tags: tiff-bench:local
+          build-args: BENCH_RUN=${{ github.run_id }}-${{ github.run_attempt }}
+          outputs: type=local,dest=bench-out
           cache-from: type=gha,scope=tiff-rs-bench
           cache-to: type=gha,mode=max,scope=tiff-rs-bench
-      # docker run, not a RUN layer: a BuildKit cache hit would skip the timing.
-      - shell: bash # -eo pipefail: a failing bench.sh fails the step behind the tee
+      # The timing ran in the build (stage bench-run); bench.sh's exit status fails the job here.
+      - shell: bash # -eo pipefail
         run: |
           { echo '## Decode time, ms per MB of output (lower is better)'; echo
             echo "Runner: ubuntu-24.04 (GitHub-hosted, $(nproc) vCPU)"; echo
-            docker run --rm tiff-bench:local sh tests/parity/bench.sh; } | tee -a "$GITHUB_STEP_SUMMARY"
+            cat bench-out/summary.md; } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$(cat bench-out/status)"
