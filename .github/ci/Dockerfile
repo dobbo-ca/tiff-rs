@@ -119,6 +119,15 @@ RUN --mount=type=cache,id=tiff-target-v4,sharing=locked,target=/src/target \
     && RUSTFLAGS="-C target-cpu=x86-64-v4 -C target-feature=+false-deps-tzcnt,+false-deps-bls" cargo build --locked --release --target x86_64-unknown-linux-gnu --example bench \
     && cp target/x86_64-unknown-linux-gnu/release/examples/bench /usr/local/bin/bench-v4
 
+# The timing runs in a RUN keyed by BENCH_RUN, which bench.yml sets per run and attempt, so a cache
+# hit cannot reuse old times; only the report leaves the build. bench.sh's exit status is written
+# next to it, and bench.yml fails on it.
+FROM bench AS bench-run
+ARG BENCH_RUN=0
+RUN echo "run $BENCH_RUN" && mkdir -p /report && { sh tests/parity/bench.sh > /report/summary.md; echo $? > /report/status; }
+FROM scratch AS bench-report
+COPY --from=bench-run /report /
+
 # PGO and BOLT (pgo.yml, dispatch only): cargo-pgo builds the bench example instrumented, trains it
 # on the benchmark inputs, rebuilds it with the profile, and, when BOLT is installed, once more
 # through BOLT. The tools are installed before `COPY . .`, so a new commit does not install them
