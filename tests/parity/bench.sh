@@ -4,8 +4,8 @@
 # `oracle -genbench`); run from the repo root. When `oracle-v4` (Go built with GOAMD64=v4) and
 # $BENCH_V4 (default bench-v4, Rust built with -C target-cpu=x86-64-v4 and the false-dependency
 # flags of the Dockerfile) are on PATH too and /proc/cpuinfo lists avx512f, the same passes run
-# with them and each table gets three more
-# columns; the output bytes of a v4 build must equal the default build's. The v4 columns are
+# with them and each table gets three more columns; the output bytes of a v4 build must equal the
+# default build's. The v4 columns are
 # reported, not gated.
 #
 #   1. Rust at its default max_threads against Go at its default (tiff-go is serial; jpeg-go
