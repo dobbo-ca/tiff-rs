@@ -174,7 +174,7 @@ fn workers_fit_in_the_ledger() {
             }
         }
     }
-    if std::thread::available_parallelism().map_or(1, |n| n.get()) > 1 {
+    if cfg!(feature = "rayon") && std::thread::available_parallelism().map_or(1, |n| n.get()) > 1 {
         assert!(most > 1, "no call used a second thread");
     }
 }

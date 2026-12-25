@@ -1,7 +1,8 @@
 # Threading
 
 `max_threads = 1` runs on the calling thread: no thread is spawned and no pool is touched, not
-even to create it.
+even to create it. Without the default `rayon` feature every call does so, whatever `max_threads` is.
+The rest of this page is about the default build.
 
 With more, `Page::rows` decodes in parallel:
 

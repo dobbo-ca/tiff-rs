@@ -291,7 +291,7 @@ fn plan<'a, R: ReadAt>(
     held: u64,
 ) -> Option<(&'a ThreadPool, usize)> {
     let t = cx.lim.max_threads.max(1);
-    if t < 2 || chunks < 2 {
+    if !cfg!(feature = "rayon") || t < 2 || chunks < 2 {
         return None;
     }
     let fit = cx.ledger.left().saturating_add(held) / per.max(1);

@@ -2,6 +2,7 @@
 //! worker never waits for the caller. With a pool of one thread and `max_threads` 2, the outer
 //! worker would otherwise sit in the full window while the inner call waits for that thread. The
 //! shared pool is process state, so the steps of this binary run in one test.
+#![cfg(feature = "rayon")]
 
 mod common;
 

@@ -41,7 +41,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 [[package]]
 name = "jpeg"
 version = "0.1.0"
-source = "git+https://github.com/dobbo-ca/jpeg-rs?rev=cf437ee624d3d06edc31d43733e0bde0f3685e96#cf437ee624d3d06edc31d43733e0bde0f3685e96"
+source = "git+https://github.com/dobbo-ca/jpeg-rs?rev=2780b97886555de71628aa3a754e7cc59e4bf78f#2780b97886555de71628aa3a754e7cc59e4bf78f"
 dependencies = [
  "rayon",
 ]
