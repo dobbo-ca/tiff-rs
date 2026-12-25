@@ -3,6 +3,7 @@
 //! has one, and its thread peak counts jpeg-rs's threads. `Page::decode_chunk_into` at
 //! `max_threads` 4 spawns no thread and starts neither pool. Both shared pools are process state,
 //! so this binary holds one test and runs the steps in order.
+#![cfg(feature = "rayon")]
 
 mod common;
 

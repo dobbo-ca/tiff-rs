@@ -34,6 +34,12 @@ RUN --mount=type=cache,id=tiff-target-ci,sharing=locked,target=/src/target \
     find src examples tests -type f -exec touch {} + && cargo clippy --locked --all-targets -- -D warnings
 RUN --mount=type=cache,id=tiff-target-ci,sharing=locked,target=/src/target \
     find src examples tests -type f -exec touch {} + && cargo test --locked
+# Without the default `rayon` feature: rayon is not in the tree, and every call runs serially.
+RUN --mount=type=cache,id=tiff-target-ci,sharing=locked,target=/src/target \
+    find src examples tests -type f -exec touch {} + \
+    && cargo tree --locked -e normal --no-default-features > /tmp/tree && cat /tmp/tree && ! grep rayon /tmp/tree \
+    && cargo clippy --locked --all-targets --no-default-features -- -D warnings \
+    && cargo test --locked --no-default-features
 RUN --mount=type=cache,id=tiff-target-ci,sharing=locked,target=/src/target \
     find src examples tests -type f -exec touch {} + && cargo build --locked --release --target aarch64-unknown-linux-gnu
 

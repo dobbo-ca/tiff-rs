@@ -10,11 +10,16 @@ publish = false
 # Both are git dependencies pinned by rev (not on crates.io).
 [dependencies]
 deflate = { git = "https://github.com/dobbo-ca/deflate-rs", rev = "211232f521f4378efd74f224df2fc05213cec94a" }
-jpeg = { git = "https://github.com/dobbo-ca/jpeg-rs", rev = "cf437ee624d3d06edc31d43733e0bde0f3685e96" }
+jpeg = { git = "https://github.com/dobbo-ca/jpeg-rs", rev = "2780b97886555de71628aa3a754e7cc59e4bf78f", default-features = false }
 
 # The worker pool (see jpeg-rs): safe Rust cannot reuse a thread for jobs that borrow short-lived
 # buffers, and rayon's scope can.
-rayon = "=1.12.0"
+rayon = { version = "=1.12.0", optional = true }
+
+[features]
+# Without it every call runs on the calling thread and `ThreadPool::new` fails.
+default = ["rayon"]
+rayon = ["dep:rayon", "jpeg/rayon"]
 
 # The tests decode and encode whole images (jpeg-rs); the dependencies run optimised under
 # `cargo test`, this crate keeps overflow checks and debug assertions.

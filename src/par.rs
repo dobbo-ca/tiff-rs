@@ -8,6 +8,50 @@ use crate::Error;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
+/// Stands in for rayon when the `rayon` feature is off: no pool can exist, so every call runs on
+/// the calling thread.
+#[cfg(not(feature = "rayon"))]
+mod rayon {
+    #[derive(Debug)]
+    pub enum ThreadPool {}
+    pub enum NoScope {}
+    pub type Scope<'scope> = &'scope NoScope;
+    pub struct ThreadPoolBuilder;
+
+    impl ThreadPool {
+        pub fn current_num_threads(&self) -> usize {
+            match *self {}
+        }
+        pub fn in_place_scope<'scope, R>(&self, _: impl FnOnce(&Scope<'scope>) -> R) -> R {
+            match *self {}
+        }
+    }
+
+    impl NoScope {
+        pub fn spawn(&self, _: impl FnOnce(&Self)) {
+            match *self {}
+        }
+    }
+
+    impl ThreadPoolBuilder {
+        pub fn new() -> Self {
+            Self
+        }
+        pub fn num_threads(self, _: usize) -> Self {
+            self
+        }
+        pub fn stack_size(self, _: usize) -> Self {
+            self
+        }
+        pub fn thread_name(self, _: impl FnMut(usize) -> String) -> Self {
+            self
+        }
+        pub fn build(self) -> Result<ThreadPool, ()> {
+            Err(())
+        }
+    }
+}
+
 /// The stack of a pool thread: the decoders keep their large buffers on the heap.
 const THREAD_STACK: usize = 512 << 10;
 
@@ -39,7 +83,8 @@ impl ThreadPool {
     ///
     /// # Errors
     /// [`Error::OutOfMemory`] if the operating system will not start the threads (it starts
-    /// `threads` of tiff's and `threads` of jpeg-rs's).
+    /// `threads` of tiff's and `threads` of jpeg-rs's), and always when the crate is built without
+    /// the `rayon` feature.
     pub fn new(threads: usize) -> Result<ThreadPool, Error> {
         Self::build(threads, true)
     }
