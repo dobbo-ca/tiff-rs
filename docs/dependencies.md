@@ -15,7 +15,3 @@ an error.
 
 Both git dependencies are public; cargo fetches them with no credentials. CCITT is ported from
 `golang.org/x/image/ccitt` into this crate (`src/codec/ccitt.rs`; licence in `NOTICE`).
-
-Not a dependency of the crate: `.github/ci/openslide-cells.py` (OpenSlide via Debian
-`python3-openslide`, with Pillow) writes reference cells for a manual comparison against
-`examples/quality.rs` on the Aperio slides (see docs/parity.md).

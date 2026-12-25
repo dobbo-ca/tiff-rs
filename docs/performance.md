@@ -119,8 +119,7 @@ page.raw_jpeg_into(index, &mut jpeg)?; // a complete .jpg: send it as it is
   then means to a decoder what the tile and its tables mean to tiff-rs: the JFIF and Adobe
   APP14 markers, the colour transform and the restart interval are those of the tile alone.
   The pixels are the ones `decode_chunk_into` gives, YCbCr converted as jpeg-rs converts it
-  (`tests/raw_jpeg.rs` checks this for every JPEG fixture; `examples/rawjpeg.rs` does the same for
-  every JPEG tile of a real file, see docs/parity.md). The call reads
+  (`tests/raw_jpeg.rs` checks this for every JPEG fixture). The call reads
   the frame header and returns `Error::Corrupt` unless the frame is the chunk's (its width, its
   height, its component count). The stream is the whole tile, including the padding past the
   image edge of an edge tile: crop in the client if the image edge matters. A stream whose
@@ -160,12 +159,11 @@ file is 0.84 single-threaded, so this is noise on a very small input.
 Profile-guided optimisation and BOLT apply to the final binary, so the consumer does them (the
 worker that links this crate); the library does not change.
 
-Measured with `.github/workflows/pgo.yml` (dispatch only; `tests/parity/pgo.sh`, `cargo pgo` 0.3.0,
+A past measurement (`cargo pgo` 0.3.0,
 BOLT 19): the bench example is built three ways and timed on the bench inputs, after training on
 the same inputs, so the gain is an upper bound. Change in Rust ms per MB of output against the
 default build (`codegen-units = 1`, no LTO), measured on the old dedicated machine before
-publication. The hosted baseline (runner type `ubuntu-24.04`) replaces these numbers after the
-first hosted bench run:
+publication:
 
 | class | 1 thread: PGO | 1 thread: PGO + BOLT | default threads: PGO | default threads: PGO + BOLT |
 |---|---|---|---|---|

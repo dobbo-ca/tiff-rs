@@ -1,11 +1,10 @@
-//! The Rust side of the real-file comparison: `quality [-max N] [-log FILE] <out-dir> <slide>...`
-//! does what `tests/parity/go/oracle -qtiles` does with this crate. Every page of every slide is cut
-//! into a fixed grid of 256 x 256 cells (edge cells cropped), `min(cells, N)` of them are sampled
+//! `quality [-max N] [-log FILE] <out-dir> <slide>...` writes sampled cells of real slides, for
+//! comparing with other decoders. Every page of every slide is cut into a fixed grid of 256 x 256 cells (edge cells cropped), `min(cells, N)` of them are sampled
 //! evenly (cell `floor(j * cells / m)` for `j < m`), and each is written as
 //! `<slide file name with . as _>.ifd<k>.<cell:06>.ppm` (3 samples) or `.pgm` (1 sample), 8 bit.
 //! A page with another sample layout, or that fails, gets one line `<slide> ifd<k> <class>` in the
 //! log (stderr without `-log`); a page that fails half way keeps the cells already written. The
-//! page decode stops after the last sampled cell's row band. See `docs/parity.md`.
+//! page decode stops after the last sampled cell's row band.
 
 use std::fs;
 use std::io::{self, BufWriter, Write};

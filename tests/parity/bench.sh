@@ -1,11 +1,11 @@
 #!/bin/sh
 # Decode time of the benchmark inputs, Go and Rust on the same files, as two markdown tables:
 # tests/parity/bench.sh [N]. Needs `oracle` (Go), `bench` (Rust) and the inputs in /bench-in (made by
-# `oracle -genbench`); run from the repo root. The Rust binary is $BENCH (default bench; pgo.sh sets
-# it). When `oracle-v4` (Go built with GOAMD64=v4) and $BENCH_V4 (default bench-v4, Rust built with
-# -C target-cpu=x86-64-v4 and the false-dependency flags of the Dockerfile) are on PATH too
-# and /proc/cpuinfo lists avx512f, the same passes run with them and each table gets three more
-# columns; the output bytes of a v4 build must equal the default build's. The v4 columns are
+# `oracle -genbench`); run from the repo root. When `oracle-v4` (Go built with GOAMD64=v4) and
+# $BENCH_V4 (default bench-v4, Rust built with -C target-cpu=x86-64-v4 and the false-dependency
+# flags of the Dockerfile) are on PATH too and /proc/cpuinfo lists avx512f, the same passes run
+# with them and each table gets three more columns; the output bytes of a v4 build must equal the
+# default build's. The v4 columns are
 # reported, not gated.
 #
 #   1. Rust at its default max_threads against Go at its default (tiff-go is serial; jpeg-go
@@ -21,7 +21,6 @@ export LC_ALL=C
 n=${1:-20}
 grep -m1 'model name' /proc/cpuinfo >&2 || true
 d=/bench-in
-bench=${BENCH:-bench}
 bench4=${BENCH_V4:-bench-v4}
 v4=0
 if command -v oracle-v4 >/dev/null 2>&1 && command -v "$bench4" >/dev/null 2>&1 && grep -q avx512f /proc/cpuinfo; then v4=1; fi
@@ -33,8 +32,8 @@ best() {
 for i in 1 2 3 4 5; do
   oracle -bench "$n" $d >/tmp/go-def-$i.tsv
   GOMAXPROCS=1 oracle -bench "$n" $d >/tmp/go-one-$i.tsv
-  $bench $d "$n" >/tmp/rs-def-$i.tsv
-  $bench $d "$n" 1 >/tmp/rs-one-$i.tsv
+  bench $d "$n" >/tmp/rs-def-$i.tsv
+  bench $d "$n" 1 >/tmp/rs-one-$i.tsv
   if [ "$v4" = 1 ]; then
     oracle-v4 -bench "$n" $d >/tmp/gov4-def-$i.tsv
     GOMAXPROCS=1 oracle-v4 -bench "$n" $d >/tmp/gov4-one-$i.tsv
@@ -122,8 +121,8 @@ fi
 # Diagnostic, not part of the gate: for jpeg-grey-strip, is a gap inside the JPEG decoder (raw) or
 # around it (full)? Both at one thread.
 GOMAXPROCS=1 oracle -benchraw 50 $d/jpeg-grey-strip.tif | sed 's/^/raw1: /' || true
-$bench --raw $d/jpeg-grey-strip.tif 50 | sed 's/^/raw1: /' || true
+bench --raw $d/jpeg-grey-strip.tif 50 | sed 's/^/raw1: /' || true
 # Not a gate: serving a JPEG tile as it is (Page::raw_jpeg_into) against decoding it, per tile.
-$bench --rawtile $d/jpeg-rgb-tile.tif 50 || true
+bench --rawtile $d/jpeg-rgb-tile.tif 50 || true
 if [ "$v4" = 1 ]; then $bench4 --rawtile $d/jpeg-rgb-tile.tif 50 | sed 's/^/v4 /' || true; fi
 exit $rc

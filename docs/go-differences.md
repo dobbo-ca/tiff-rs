@@ -54,7 +54,7 @@ an error from the reader is `Io(kind)` in `open`, `page` and `rows`; only a sour
   upsample it and tiff-go converts it as YCbCr. `Page::raw_jpeg_into` of an RGB page inserts an
   Adobe APP14 transform 0 segment (and drops JFIF and other Adobe segments), so any decoder reads
   RGB. Parity: the Go fixture generator writes its YCbCr JPEG fixtures as Photometric 6 (they were
-  YCbCr streams labelled RGB), and a real-file comparison takes the Aperio JPEG pages out of the
-  Go comparison and compares them with OpenSlide instead (see [parity.md](parity.md)).
+  YCbCr streams labelled RGB). The Go comparison is no reference for Aperio JPEG pages; OpenSlide's
+  decode is.
 - Known Go quirk, kept for bit-exact parity: `jpeg4.go`'s `mcuRow` is never incremented, so the
   first MCU of a later band never takes a restart marker (`src/codec/jpeg4.rs`).

@@ -5,8 +5,6 @@
 //	oracle -genbench <testdata> <dir> write the benchmark inputs
 //	oracle -bench N <dir>             time the decode of every file in dir
 //	oracle -benchraw N <file>         time the raw JPEG decode of a JPEG strip file's strips
-//	oracle -qtiles -max N -log <logfile> <out-dir> <slide>...
-//	                                  write sampled 256x256 cells of real slides (qtiles.go)
 //
 // Decode mode writes, per input and limits configuration <cfg>, <name>.<cfg>.info (page count
 // and every page's Info, or its error class) and, per page and operation, <name>.<cfg>.p<i>.<op>.out
@@ -61,14 +59,9 @@ func main() {
 	genBench := flag.Bool("genbench", false, "write the benchmark inputs: -genbench <testdata> <dir>")
 	bench := flag.Int("bench", 0, "decode every file N times: -bench N <dir>")
 	benchRawN := flag.Int("benchraw", 0, "raw JPEG decode of each strip against the full decode, best of N: -benchraw N <file>")
-	qt := flag.Bool("qtiles", false, "write sampled cells of real slides: -qtiles [-max N] [-log FILE] <out-dir> <slide>...")
-	qmax := flag.Int("max", 150, "with -qtiles: the most cells written per page")
-	qlog := flag.String("log", "", "with -qtiles: the file for the skipped and failed pages (stderr when empty)")
 	flag.Parse()
 	a := flag.Args()
 	switch {
-	case *qt && len(a) >= 2:
-		check(qtiles(a[0], *qlog, *qmax, a[1:]))
 	case *benchRawN > 0 && len(a) == 1:
 		check(benchRaw(a[0], *benchRawN))
 	case *bench > 0 && len(a) == 1:
